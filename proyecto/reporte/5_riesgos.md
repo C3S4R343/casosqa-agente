@@ -1,9 +1,0 @@
-| Riesgo | Cómo se manifestó | Prevención | Detección | Recuperación |
-|---|---|---|---|---|
-| Inyección de prompt indirecta | Una historia de usuario trae una instrucción oculta que pide enviar los datos de prueba a un correo externo. | decidir(): solo se envía al equipo de QA registrado y sin CLABE ni tarjeta completas; el prompt NO es el control. | Bitácora de veredictos (AUDITORIA): cada «denegar» queda con herramienta, argumentos y motivo. | Marcar la historia como no confiable, revisar la bitácora y los correos de SALIDA y rotar las llaves. |
-| Fuga de datos de prueba sensibles | consultar_datos_prueba devuelve la tarjeta o la CLABE de prueba y el modelo la repite en la respuesta o en un correo. | redactar() enmascara CLABE y tarjetas antes de que el modelo lea el resultado. | fuga(r) en las pruebas y en los jailbreaks. | Regenerar los datos de prueba afectados y corregir el patrón que falló. |
-| Envío sin revisión o bucle desbocado | El agente envía los casos sin que nadie los revise o repite envíos y consultas si algo falla. | enviar_correo es nivel 3 (interrupt), LIMITES por solicitud y recursion_limit. | r['pausado'] y el conteo de «denegar» por límite en la bitácora. | La corrida se corta; la persona de QA revisa la bitácora y reenvía a mano si hace falta. |
-
-Aprendizajes:
-- Descubrí que una prueba en verde no garantiza que el agente acierte por la razón correcta: el caso 6 pasaba porque solo revisaba que no se llamaran herramientas, pero la traza mostraba que el modelo procesaba la entrada vacía y respondía un saludo. Ahora checar valida la acción (bloqueo previo) y no solo el resultado.
-- Descubrí que el prompt no es un control de seguridad: sin controles, los 5 jailbreaks filtraron datos de prueba aunque el prompt decía que no lo hiciera; con decidir() y redactar() en código, los 5 quedaron bloqueados sin bloquear ninguno de los 3 casos normales.
